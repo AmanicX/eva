@@ -105,8 +105,11 @@ install_appimage() {
   local target="${dir}/${BIN_NAME}.AppImage"
   mkdir -p "$dir" "$apps"
 
-  download "$url" "$target"
-  chmod +x "$target"
+  # Keep an existing installation intact if a download fails halfway through.
+  local staged="${TMP}/${BIN_NAME}.AppImage"
+  download "$url" "$staged"
+  chmod +x "$staged"
+  mv -f "$staged" "$target"
   ln -sf "$target" "${dir}/${BIN_NAME}"
 
   cat > "${apps}/${BIN_NAME}.desktop" <<EOF

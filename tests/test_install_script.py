@@ -10,7 +10,8 @@ ROOT = Path(__file__).resolve().parents[1]
 
 
 class InstallerTests(unittest.TestCase):
-    def run_installer(self, *args, dependencies="gtk3 nss libnotify libxss at-spi2-core xdg-utils"):
+    def run_installer(self, *args, dependencies="gtk3 nss libnotify libxss at-spi2-core xdg-utils",
+                      fail_download=False):
         with tempfile.TemporaryDirectory() as temp:
             home = Path(temp)
             bin_dir = home / "bin"
@@ -27,7 +28,10 @@ class InstallerTests(unittest.TestCase):
                 "#!/bin/bash\n"
                 'if [[ " $* " == *" -o "* ]]; then\n'
                 '  while [[ $# -gt 0 ]]; do\n'
-                '    if [[ "$1" == -o ]]; then printf "mock asset" > "$2"; exit 0; fi\n'
+                '    if [[ "$1" == -o ]]; then\n'
+                '      if [[ "${FAIL_DOWNLOAD:-}" == 1 ]]; then printf "partial" > "$2"; exit 22; fi\n'
+                '      printf "mock asset" > "$2"; exit 0\n'
+                '    fi\n'
                 '    shift\n'
                 '  done\n'
                 "fi\n"
@@ -47,19 +51,23 @@ class InstallerTests(unittest.TestCase):
             for file in bin_dir.iterdir():
                 file.chmod(0o755)
             env = dict(os.environ, HOME=temp, EVA_REPO="AmanicX/eva",
-                       PATH=f"{bin_dir}:{os.environ['PATH']}")
+                       PATH=f"{bin_dir}:{os.environ['PATH']}",
+                       FAIL_DOWNLOAD="1" if fail_download else "0")
+            appimage = home / ".local/bin/eva.AppImage"
+            if fail_download:
+                appimage.parent.mkdir(parents=True)
+                appimage.write_text("old version")
             result = subprocess.run(
                 ["bash", str(ROOT / "install.sh"), *args],
                 cwd=ROOT, env=env, capture_output=True, text=True, timeout=10,
             )
             calls = (home / "sudo-calls").read_text() if (home / "sudo-calls").exists() else ""
-            appimage = home / ".local/bin/eva.AppImage"
-            return result, calls, appimage.exists()
+            return result, calls, appimage.read_text() if appimage.exists() else None
 
     def test_auto_arch_uses_appimage_without_sudo(self):
         result, calls, appimage = self.run_installer()
         self.assertEqual(result.returncode, 0, result.stderr)
-        self.assertTrue(appimage)
+        self.assertEqual(appimage, "mock asset")
         self.assertFalse(calls)
 
     def test_broken_native_package_refused_without_sudo(self):
@@ -70,12 +78,18 @@ class InstallerTests(unittest.TestCase):
         self.assertIn("http-parser", result.stderr)
         self.assertIn("--appimage", result.stderr)
         self.assertFalse(calls)
-        self.assertFalse(appimage)
+        self.assertIsNone(appimage)
 
     def test_fixed_native_package_uses_pacman(self):
         result, calls, _ = self.run_installer("--package")
         self.assertEqual(result.returncode, 0, result.stderr)
         self.assertIn("pacman -U", calls)
+
+    def test_failed_download_preserves_existing_appimage(self):
+        result, calls, appimage = self.run_installer("--appimage", fail_download=True)
+        self.assertNotEqual(result.returncode, 0)
+        self.assertFalse(calls)
+        self.assertEqual(appimage, "old version")
 
 
 if __name__ == "__main__":
