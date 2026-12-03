@@ -502,19 +502,19 @@
             <span class="badge badge-stable">94.7 MB &bull; Official Package</span>
           </div>
           <p style="font-size:0.9375rem; color:var(--text-secondary); margin-bottom:1rem;">
-            Install Eva directly into your local pacman database without needing an AUR account or compilation:
+            The current pacman release has dependencies unavailable in Arch repositories. Use the AppImage instead:
           </p>
           <div class="cmd-box" style="margin-bottom:1.5rem;">
             <div class="cmd-box-scroll">
-              <code>sudo pacman -U https://github.com/AmanicX/eva/releases/download/v2.2.2/eva-2.2.2.pacman</code>
+              <code>bash install.sh --appimage</code>
             </div>
-            <button class="copy-btn" data-copy-text="sudo pacman -U https://github.com/AmanicX/eva/releases/download/v2.2.2/eva-2.2.2.pacman" title="Copy Command">
+            <button class="copy-btn" data-copy-text="bash install.sh --appimage" title="Copy Command">
               <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect width="14" height="14" x="8" y="8" rx="2" ry="2"/><path d="M4 16c-1.1 0-2-.9-2-2V4c0-1.1.9-2 2-2h10c1.1 0 2 .9 2 2"/></svg>
             </button>
           </div>
           <div style="display:flex; justify-content:space-between; align-items:center; font-size:0.8125rem; color:var(--text-muted); flex-wrap:wrap; gap:0.75rem;">
-            <span>Uninstall anytime: <code>sudo pacman -R eva</code></span>
-            <a href="https://github.com/AmanicX/eva/releases/download/v2.2.2/eva-2.2.2.pacman" class="btn btn-sm btn-primary">Direct .pacman Download</a>
+            <span>Run from a clone of the <a href="https://github.com/AmanicX/eva">Eva repository</a>, or download the AppImage directly.</span>
+            <a href="https://github.com/AmanicX/eva/releases/download/v2.5.0/Eva-2.5.0.AppImage" class="btn btn-sm btn-primary">Download AppImage</a>
           </div>
         </div>
 
@@ -690,4 +690,3 @@
   <script src="../shared/scripts/ecosystem-client.js"></script>
 </body>
 </html>
-

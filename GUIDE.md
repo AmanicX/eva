@@ -90,7 +90,7 @@ Prefer to do it by hand? Grab a file from the Releases page:
 | Debian/Ubuntu/Mint | `sudo apt install ./eva_<version>_amd64.deb` |
 | Fedora/RHEL/Rocky | `sudo dnf install ./eva-<version>.x86_64.rpm` |
 | openSUSE | `sudo zypper install ./eva-<version>.x86_64.rpm` |
-| Arch/Manjaro | `sudo pacman -U ./eva-<version>.pacman` |
+| Arch/Manjaro | Use `bash install.sh --appimage` or download the AppImage; the v2.5.0 pacman package has unavailable dependencies. |
 | any, no install | `chmod +x Eva-<version>.AppImage && ./Eva-<version>.AppImage` |
 
 AppImages need FUSE. If one won't start:

@@ -68,7 +68,15 @@
       "artifactName": "eva-${version}.${arch}.${ext}"
     },
     "pacman": {
-      "artifactName": "eva-${version}.${ext}"
+      "artifactName": "eva-${version}.${ext}",
+      "depends": [
+        "gtk3",
+        "nss",
+        "libnotify",
+        "libxss",
+        "at-spi2-core",
+        "xdg-utils"
+      ]
     },
     "mac": {
       "target": [

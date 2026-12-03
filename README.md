@@ -7,9 +7,8 @@
 **A privacy-first, multi-theme, memory-aware AI character and conversation studio for Desktop, Web, and Android.**
 
 [![License: MIT](https://img.shields.io/badge/License-MIT-blue.svg)](./LICENSE)
-[![Release](https://img.shields.io/badge/Release-v2.0.0-7c5cff.svg)](https://github.com/AmanicX/eva/releases)
+[![Release](https://img.shields.io/badge/Release-v2.5.0-7c5cff.svg)](https://github.com/AmanicX/eva/releases)
 [![Platform](https://img.shields.io/badge/Platform-Linux%20%7C%20Windows%20%7C%20Android%20%7C%20Web-4c9aff.svg)](https://github.com/AmanicX/eva/releases)
-[![AUR package](https://img.shields.io/badge/AUR-eva--bin-1793d1.svg)](https://aur.archlinux.org/packages/eva-bin)
 
 </div>
 
@@ -50,36 +49,39 @@ Eva ships with three distinct visual modes, each hand-crafted with tailored typo
 
 ### Arch Linux
 
-#### Option 1: Direct native pacman install (Single command)
-Install the official release package directly using `pacman`:
-```bash
-sudo pacman -U https://github.com/AmanicX/eva/releases/download/v2.0.0/eva-2.0.0.pacman
-```
+The current v2.5.0 Arch package cannot be installed on a standard Arch system:
+its dependency list includes packages no longer in the official repositories.
+**Do not use `--nodeps`** to bypass the error. Until a corrected package is
+published, use either of these AppImage methods (no root required):
 
-#### Option 2: Build with `makepkg` from source repo
+#### Option 1: Install with the release installer
 ```bash
 git clone https://github.com/AmanicX/eva.git
-cd eva/aur
-makepkg -si
+cd eva
+bash install.sh --appimage
 ```
 
-#### Option 3: AUR (`eva-bin`)
-Once upstream AUR registrations reopen, install via:
+#### Option 2: Download and run the AppImage manually
 ```bash
-paru -S eva-bin
-# or
-yay -S eva-bin
+curl -fL -o Eva-2.5.0.AppImage https://github.com/AmanicX/eva/releases/download/v2.5.0/Eva-2.5.0.AppImage
+chmod +x Eva-2.5.0.AppImage
+./Eva-2.5.0.AppImage
 ```
+
+If the AppImage cannot mount, install `fuse2` (`sudo pacman -S fuse2`) or
+run `./Eva-2.5.0.AppImage --appimage-extract-and-run`.
+The old `makepkg` recipe was outdated and has been removed; Eva is not
+published to the AUR.
 
 ### Linux (Universal)
 Download release assets from [GitHub Releases](https://github.com/AmanicX/eva/releases):
-- **AppImage:** Make executable (`chmod +x Eva-2.0.0.AppImage`) and run directly.
-- **Debian / Ubuntu:** `sudo dpkg -i eva_2.0.0_amd64.deb`
-- **Fedora / RHEL:** `sudo rpm -i eva-2.0.0.x86_64.rpm`
-- **Arch package:** `sudo pacman -U eva-2.0.0.pacman`
+- **AppImage:** Make executable (`chmod +x Eva-2.5.0.AppImage`) and run directly.
+- **Debian / Ubuntu:** `sudo apt install ./eva_2.5.0_amd64.deb`
+- **Fedora / RHEL:** `sudo dnf install ./eva-2.5.0.x86_64.rpm`
+- **Arch:** Use one of the AppImage options above until the native package is fixed.
 
 ### Windows
-- Download **`Eva-Setup-2.0.0.exe`** from [Releases](https://github.com/AmanicX/eva/releases) and follow the installer prompts.
+- Download **`Eva.Setup.2.5.0.exe`** from [Releases](https://github.com/AmanicX/eva/releases) and follow the installer prompts.
 
 ### Android
 - Download **`Eva-android.apk`** from [Releases](https://github.com/AmanicX/eva/releases). Version 2.2.3 requires **Android 9 or newer**, including Android 16, and keeps the original EVA application ID with signing-key rotation for in-place updates.

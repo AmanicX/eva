@@ -6,9 +6,9 @@
 # No Node.js, no npm, no building required.
 #
 # Usage:
-#   bash install.sh              # auto-detect distro and install the native package
+#   bash install.sh              # auto-detect distro (Arch defaults to AppImage)
 #   bash install.sh --appimage   # portable AppImage into ~/.local (no sudo / no root)
-#   bash install.sh --package    # force the native package (deb/rpm/pacman)
+#   bash install.sh --package    # native package (checks Arch dependencies)
 #   EVA_REPO=owner/repo bash install.sh
 #
 # Supported: Debian/Ubuntu/Mint (deb), Fedora/RHEL/Rocky (rpm),
@@ -81,7 +81,8 @@ FAMILY="$(detect_family)"
 
 if [[ "$MODE" == "auto" ]]; then
   case "$FAMILY" in
-    debian|fedora|suse|arch) MODE="package" ;;
+    debian|fedora|suse) MODE="package" ;;
+    arch) warn "Current Arch pacman release has unavailable dependencies; using the AppImage until a fixed release is published."; MODE="appimage" ;;
     *) warn "Unknown distro family; installing the portable AppImage instead."; MODE="appimage" ;;
   esac
 fi
@@ -145,6 +146,22 @@ install_package() {
 
   local file="${TMP}/$(basename "$url")"
   download "$url" "$file"
+
+  if [[ "$FAMILY" == "arch" ]]; then
+    # Older releases depend on packages no longer in official Arch repositories.
+    # Do not ask for sudo (or suggest bypassing pacman's dependency checks).
+    local deps missing="" dep
+    deps="$(pacman -Qip "$file" 2>/dev/null | sed -n 's/^Depends On[[:space:]]*:[[:space:]]*//p')" ||
+      die "Could not read the downloaded Arch package metadata."
+    [[ -n "$deps" ]] || die "Could not read Arch package dependencies; refusing to install."
+    for dep in $deps; do
+      if ! pacman -Si "$dep" >/dev/null 2>&1; then
+        missing="${missing} ${dep}"
+      fi
+    done
+    [[ -z "$missing" ]] ||
+      die "Arch package needs unavailable dependencies:${missing}. Use 'bash install.sh --appimage' instead. Do not use --nodeps."
+  fi
 
   say "Installing with your package manager (you may be prompted for your password)..."
   case "$FAMILY" in
